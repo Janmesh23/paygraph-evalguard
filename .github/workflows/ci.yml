@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run unit tests
+        env:
+          PYTHONPATH: paygraph/src:evalguard/src
+        run: python -m unittest discover -s tests -v
+      - name: Run PayGraph smoke demo
+        env:
+          PYTHONPATH: paygraph/src
+        run: python paygraph/scripts/run_smoke_demo.py
