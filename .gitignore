@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Large Datasets & Model Checkpoints
+data/raw/
+data/processed/
+*.csv
+*.parquet
+*.pt
+*.pth
+*.safetensors
+checkpoints/
+adapters/
+
+# Local Services / Reports
+neo4j_data/
+pgdata/
+reports/generated/
+.DS_Store
