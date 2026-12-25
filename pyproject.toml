@@ -42,10 +42,17 @@ eval = [
   "ragas>=0.1.20",
   "deepeval>=1.0",
 ]
+serving = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+]
 dev = [
   "pytest>=8.2",
   "ruff>=0.6",
 ]
+
+[project.scripts]
+evalguard = "evalguard.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["paygraph/src", "evalguard/src"]

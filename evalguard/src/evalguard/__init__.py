@@ -8,4 +8,6 @@ __all__ = [
     "stats",
     "judge",
     "runner",
+    "adapters",
+    "cli",
 ]

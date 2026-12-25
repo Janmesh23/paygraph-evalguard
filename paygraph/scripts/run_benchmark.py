@@ -32,8 +32,10 @@ def _add_early_fraud_rings(records: list[TransactionRecord], seed: int = 99) -> 
     rng = random.Random(seed)
     start = datetime(2026, 1, 1, tzinfo=timezone.utc)
     extra: list[TransactionRecord] = []
-    # 3 rings spread across train/val/test timestamps + a few high-ticket legit orders
-    ring_offsets = [(20, "train_ring"), (85, "val_ring"), (110, "test_ring")]
+    # 3 rings placed strictly inside train (d<108), val (108<=d<144), and test (d>=144)
+    # Tabular fields deliberately mirror normal orders so only graph structure separates rings.
+    ring_offsets = [(30, "train_ring"), (125, "val_ring"), (162, "test_ring")]
+    domains = ["gmail.com", "outlook.com", "yahoo.com"]
     for day_offset, prefix in ring_offsets:
         ring_ts = start + timedelta(days=day_offset)
         for j in range(6):
@@ -46,16 +48,16 @@ def _add_early_fraud_rings(records: list[TransactionRecord], seed: int = 99) -> 
                     card_id=f"card_{prefix}_{j:02d}",
                     device_id=f"dev_{prefix}",
                     ip_hash=f"ip_{prefix}",
-                    email_domain="proton.me",
-                    amount_usd=round(rng.uniform(420.0, 980.0), 2),
+                    email_domain=rng.choice(domains),
+                    amount_usd=round(rng.uniform(140.0, 260.0), 2),
                     is_fraud=1,
-                    segment_bucket="new_seller",
+                    segment_bucket="new_seller" if j % 2 == 0 else "established_smb",
                     dispute_text="Item not received; rapid card rotation.",
                 )
             )
-    # Hard negatives: legitimate high-ticket single-device purchases
-    for k in range(18):
-        day = 10 + (k * 6) % 115
+    # Hard negatives: legitimate high-ticket single-device purchases across train, val, and test
+    for k in range(24):
+        day = 10 + (k * 7) % 168
         extra.append(
             TransactionRecord(
                 transaction_id=f"tx_legit_hi_{k:02d}",
