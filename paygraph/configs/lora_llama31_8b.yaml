@@ -1,0 +1,34 @@
+# LoRA / QLoRA fine-tuning configuration for dispute adjudication traces.
+# Intended for running on GPU with `transformers`, `peft`, and `datasets`.
+
+base_model: meta-llama/Llama-3.1-8B-Instruct
+load_in_4bit: false
+bnb_4bit_quant_type: nf4
+torch_dtype: bfloat16
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  bias: none
+  task_type: CAUSAL_LM
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+
+training:
+  output_dir: checkpoints/paygraph-llama31-8b-lora
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  num_train_epochs: 3
+  max_seq_length: 2048
+  bf16: true
+  logging_steps: 20
+  save_strategy: epoch
+  evaluation_strategy: epoch
+  seed: 42
