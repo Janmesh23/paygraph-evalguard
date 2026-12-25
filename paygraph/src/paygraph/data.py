@@ -51,18 +51,19 @@ def generate_synthetic_transactions(
     segments = ["established_smb", "new_seller", "cross_border", "consumer_standard"]
 
     records: list[TransactionRecord] = []
-    # Normal background traffic
+    # Normal background traffic (each consumer normally transacts on their own device & card)
     for i in range(count):
         ts = start + timedelta(hours=i * 12 + rng.randint(0, 5))
+        cust_num = rng.randint(1, 60)
         records.append(
             TransactionRecord(
                 transaction_id=f"tx_{i:05d}",
                 transaction_ts=ts,
-                consumer_id=f"cust_{rng.randint(1, 60):03d}",
+                consumer_id=f"cust_{cust_num:03d}",
                 merchant_id=f"merch_{rng.randint(1, 25):02d}",
-                card_id=f"card_{rng.randint(1, 75):03d}",
-                device_id=f"dev_{rng.randint(1, 70):03d}",
-                ip_hash=f"ip_{rng.randint(1, 45):03d}",
+                card_id=f"card_{cust_num:03d}",
+                device_id=f"dev_{cust_num:03d}",
+                ip_hash=f"ip_{cust_num:03d}",
                 email_domain=rng.choice(domains),
                 amount_usd=round(rng.uniform(12.0, 280.0), 2),
                 is_fraud=0,
